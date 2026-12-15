@@ -1,7 +1,7 @@
 # Progress
 
 **Current lesson:** 1, Model a player
-**Current step:** not started
+**Current step:** Lesson 1 main tasks and explain-back done. Remaining: optional stretch, /review, then commit and start Lesson 2
 
 ## Finished lessons
 

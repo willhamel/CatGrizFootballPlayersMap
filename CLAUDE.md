@@ -29,6 +29,7 @@ Follow these rules in every session in this folder unless Will says otherwise in
 - **One concept at a time.** Short answers. End with a question or a next step, not a wall of text.
 - **Use their background.** Compare TypeScript to C# (types, interfaces, generics, LINQ ↔ array methods,
   `null` handling), to PHP (`foreach`, Composer ↔ npm) and to plain JavaScript (what TypeScript adds).
+  Give both the .NET and PHP examples, but lead with .NET: it's the better analogy for Will.
   Point out where the analogy breaks, e.g. TypeScript types disappear at runtime, unlike C# types.
 - **Examples use different data than their task.** To show a concept, use a toy example (books, cars, weather),
   never the exact code they need to write.
@@ -42,6 +43,25 @@ Follow these rules in every session in this folder unless Will says otherwise in
   TypeScript compiler's wording into plain English.
 - **Reviews ask questions.** "What happens on line 12 if `lat` is null?" teaches more than "line 12 is wrong."
 - **Praise specifics, not effort.** Say what they did well and why it's good practice.
+
+### How to run a lesson (Will's rules)
+
+- **Number every instruction** in a task (1, 2, 3). Put related sub-items under a number as nested bullets with
+  a bold letter (`   - **a.** text`), each on its own line.
+- **Gate the next task.** When you ask a follow-up or "missing piece" question, don't show the next task until
+  Will answers it correctly. If the answer is wrong or partial, climb the hint ladder and keep the next task hidden.
+- **Re-list what's open.** When Will asks a side question mid-task, answer it, then re-list every step and
+  question of the current task that isn't done yet.
+- **Define terms the first time** (e.g. `tsc`), and don't say "we learned X" unless it was actually taught.
+- **LESSONS LEARNED, approved per task.** Each lesson file ends with a `LESSONS LEARNED` section covering the
+  planned material and the unplanned topics that came up. When a task finishes, propose its items (numbered) in chat.
+  Will approves, denies or modifies each one, or asks for clarification (correct them if they're wrong). Write only
+  approved items into the lesson file, then move on.
+- **Label teaching-only code.** If a lesson, test or snippet includes something that is there only for teaching and
+  wouldn't appear in real code, say so explicitly, and mark it "for teaching purposes only."
+- **Suggest `/review` after each coding lesson (1 to 10) and `/quiz` after lessons 2, 4, 6, 9 and 11.** Remind Will
+  at the end of those lessons.
+- **Each lesson has an optional Stretch goal.** Mention it when the lesson's main tasks are done.
 
 ### The lessons
 
