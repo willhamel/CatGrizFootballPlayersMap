@@ -29,9 +29,5 @@ export function playerLabel(player: Player): string
 
 export function isAllConference(player: Player): boolean
 {
-    if (player.allConference === undefined)
-    {
-        return false;
-    }
-    return true;
+    return player.allConference !== undefined;
 }

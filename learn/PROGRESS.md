@@ -1,11 +1,12 @@
 # Progress
 
-**Current lesson:** 1, Model a player
-**Current step:** Lesson 1 main tasks and explain-back done. Remaining: optional stretch, /review, then commit and start Lesson 2
+**Current lesson:** 2 (not started)
+**Current step:** Lesson 1 finished. Commit, then run /lesson to start Lesson 2
 
 ## Finished lessons
 
 - Lesson 0, Toolchain tour (2026-12-14). Stretch goal (show today's date on the page) skipped for now.
+- Lesson 1, Model a player (2026-12-15), including the stretch goal and /review.
 
 ## Review later
 
