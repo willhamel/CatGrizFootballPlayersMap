@@ -8,14 +8,18 @@ you'll rely on: the TypeScript compiler and the tests.
 
 ## Concepts
 
-### npm is Composer (or NuGet) for JavaScript
+### npm is NuGet for JavaScript (Composer is the PHP version of the same idea)
 
-| PHP | .NET | Here |
+| .NET | PHP | Here |
 |---|---|---|
-| `composer.json` | `.csproj` package references | `package.json` |
-| `composer.lock` | `packages.lock.json` | `package-lock.json` |
-| `vendor/` | the NuGet packages folder | `node_modules/` |
-| `composer install` | `dotnet restore` | `npm install` |
+| `.csproj` `<PackageReference>` entries | `composer.json` | `package.json` |
+| `packages.lock.json` | `composer.lock` | `package-lock.json` |
+| the restored packages (`~/.nuget/packages`, plus `obj/`) | `vendor/` | `node_modules/` |
+| `dotnet restore` | `composer install` | `npm install` |
+| `dotnet build` / `dotnet run` | (no real equivalent) | `npm run build` / `npm run dev` |
+
+Where the .NET analogy bends: NuGet keeps packages in one shared machine-wide cache, while npm copies every
+package into a `node_modules/` folder inside each project. That's why `node_modules/` is huge and never committed.
 
 `package.json` also has `scripts`: named commands you run with `npm run <name>`. Open it and look at `dev`,
 `check`, `test` and `build`.
@@ -85,3 +89,86 @@ Add a `<p>` to the page that shows today's date using `new Date().toLocaleDateSt
 TypeScript say `toLocaleDateString()` returns? (Hover over it in VS Code.)
 
 **Then:** commit your work (`git add -A`, `git commit -m "..."`) and type `/lesson` to start Lesson 1.
+
+## LESSONS LEARNED
+
+### Planned material
+
+**Task 1: `npm install`**
+
+1. **npm is NuGet for JavaScript.** `package.json` ≈ `.csproj` package references, `package-lock.json` ≈ `packages.lock.json`, `node_modules/` ≈ the restored packages, `npm install` ≈ `dotnet restore`. Composer is the PHP equivalent.
+2. **NuGet shares one cache per machine, and npm copies packages into each project.** NuGet's cache keeps each version in its own folder, so different projects can use different versions. npm puts a full copy in each project's `node_modules/`, which is why that folder is huge.
+3. **Commit `package-lock.json`; ignore `node_modules/`.** The server rebuilds `node_modules/` from `package.json` and the lock file.
+
+**Task 2: the dev server**
+
+1. **`npm run dev` starts Vite's dev server, and saving a file updates the page without a reload.** This is hot module replacement (HMR), similar to hot reload in .NET.
+2. **HMR is one of several jobs Vite has.** It also strips the types, resolves imports, and bundles the production build with `npm run build`. It doesn't check types.
+
+**Task 3: read `src/main.ts`**
+
+1. **`querySelector` returns `null` when nothing matches.** `document.querySelector<HTMLDivElement>("#app")` searches the page for the element with `id="app"`. `<HTMLDivElement>` tells TypeScript what type to expect. The type it gives back is `HTMLDivElement | null`.
+2. **`tsc` can't see `index.html`, so it can't know the div exists.** It only reads `.ts` files. Today the div (line 10) comes before the script tag (line 11), so `app` is never null. But someone could rename the id or delete the div later, and nothing would catch it. The `if (app)` forces you to handle that case now.
+3. **A leading `./` means a file relative to this one.** `import "./style.css"` loads a file. A bare name like `"style.css"` means a package in `node_modules/`, so it would fail to resolve.
+4. **`innerHTML` is the content inside an element, and `outerHTML` includes the element's own tags.** Setting `innerHTML` replaces the contents and keeps the element. Setting `outerHTML` replaces the element itself. Property names are case-sensitive: `innerHTML`, not `innerHtml`. Toy page:
+
+   ```html
+   <section id="box" class="red">
+     <p>Hello</p>
+   </section>
+   ```
+
+   With `const box = document.querySelector("#box")`:
+
+   - `box.innerHTML` reads only what's inside the tags: `<p>Hello</p>`
+   - `box.outerHTML` reads the element itself, tags and attributes included: the whole `<section ...>...</section>`
+   - `box.innerHTML = "<p>Bye</p>"` replaces the contents. The `<section>` stays:
+
+   ```html
+   <section id="box" class="red">
+     <p>Bye</p>
+   </section>
+   ```
+
+   - `box.outerHTML = "<p>Bye</p>"` replaces the element itself. The `<section>` is gone, and the `box` variable still points at the old element, which is no longer on the page:
+
+   ```html
+   <p>Bye</p>
+   ```
+
+**Task 4: break the types on purpose**
+
+1. **Two tools check two different things.** VS Code and `tsc` check types and report the error. Vite doesn't check types, so `npm run dev` served the page anyway.
+2. **`npm run check` runs `tsc`, which checks types, not just syntax.** `const year: number = "2024"` has valid syntax but the wrong type, and it was caught.
+3. **C# contrast.** A C# type error stops the build and nothing runs. In TypeScript dev mode the page runs anyway, so running `npm run check` is a habit you have to build.
+
+**Task 5: run the tests**
+
+1. **`npm test` passes or fails on runtime behavior only.** Vitest strips the types before running, the same way Vite does. A test fails when the code throws or an `expect` is wrong, and a test with nothing to throw passes.
+2. **Type-level tests like `expectTypeOf` are read by `tsc` (checked with `npm run check`), not run by Vitest (which runs `npm test`).** `tsc` compiles every `.ts` file under `src/`, test files included, and flags a line like `expectTypeOf<School>().toEqualTypeOf<"UM" | "MSU">()` if the type doesn't match. `npm test` ignores those lines, so it shows them as passing, and you need both commands. **Teaching purposes only:** these lines are in the Lesson 1 test file as an answer key for your `types.ts`. Most real apps wouldn't write them. They're mainly used in libraries that ship their types to other developers.
+
+**Task 6: read `tsconfig.json`**
+
+1. **`tsconfig.json` tells `tsc` what to check and how.** `"include": ["src"]` means every `.ts` file under `src/`, test files included.
+2. **`noEmit: true` means `tsc` checks types and writes no JavaScript.** Vite creates the JavaScript the browser runs.
+3. **`strict: true` turns on a bundle of extra checks.** One of them is the null checking behind the `if (app)` warning. The warning doesn't prevent the page from rendering.
+4. **`verbatimModuleSyntax` means type-only imports must use `import type`.** You'll meet it in Lesson 1.
+
+**Explain-it-back question 1**
+
+1. **`dependencies` vs `devDependencies` is about what the package does, not where it runs.** `dependencies` are needed by the page itself at runtime (D3 will be one). `devDependencies` are build, check and test tools (`typescript`, `vite`, `vitest`) whose code isn't shipped to visitors. Tools that check or convert your TypeScript run before the page ships, so by definition visitors don't receive them. They get the JavaScript those tools produced. (In this project Vite produces the JavaScript, and `tsc` only checks.)
+
+**Stretch goal: show today's date**
+
+1. **To display a variable's value inside a string, use `${...}` in a backtick string.**
+   1. Good: ``app.innerHTML = `<p>text = ${someText}</p>` ``
+   2. Bad: `app.innerHTML = "<p>text = ${someText}</p>"`
+2. **TypeScript infers types, so `: string` isn't required.** Without the annotation on `const todaysDate = new Date().toLocaleDateString();`, VS Code still showed `string`. It's helpful to state types to catch type errors early.
+
+### Along the way
+
+**The three tools that touch your code.**
+
+- **Vite** serves the page and strips the types without checking them.
+- **`tsc`** (the **T**ype**S**cript **C**ompiler, like `csc` in C#) checks the types and writes no files. `npm run check` runs it, and VS Code's red squiggles come from the same checker.
+- **Vitest** runs your tests.

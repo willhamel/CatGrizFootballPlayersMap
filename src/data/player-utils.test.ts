@@ -5,6 +5,8 @@ import { isAllConference, playerLabel, schoolName } from "./player-utils";
 
 // These lines are checked by `npm run check`, not by `npm test`.
 // They fail to compile until types.ts describes the data exactly.
+// FOR TEACHING PURPOSES ONLY: they act as an answer key for your types.ts. Most real apps
+// wouldn't write type tests like this.
 describe("types", () => {
   it("describe the data", () => {
     expectTypeOf<School>().toEqualTypeOf<"UM" | "MSU">();

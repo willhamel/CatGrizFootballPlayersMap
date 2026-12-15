@@ -64,3 +64,6 @@ Follow these rules in every session in this folder unless Will says otherwise in
 - TypeScript strict mode. `verbatimModuleSyntax` is on, so type-only imports use `import type`.
 - App code lives in `src/`; tests sit next to the code they test as `*.test.ts`.
 - Data accuracy matters more than features: every player record keeps a `sourceUrl`.
+- **Allman braces:** the opening `{` goes on its own line, in every code snippet, test file, lesson file and
+  hint Claude writes (Will's preference, even though it isn't the usual TypeScript style). Applies to new code;
+  don't reformat Will's existing code unless they ask.
