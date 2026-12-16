@@ -117,3 +117,61 @@ Don't use `any` or `as` anywhere in `parse.ts`. That rule is the whole point of 
 Write `isSchool(value: unknown): value is School` and `isAllConferenceTeam(...)` as type guards, and use them in
 `parsePlayer`. Then add a check that `lat` is between -90 and 90 and `lon` between -180 and 180, with a test of
 your own for it in `parse.test.ts`.
+
+## LESSONS LEARNED
+
+### Task 1: the `unknown` type and `ParseResult`
+
+1. **`any` turns checking off, and `unknown` turns it up.** With `unknown` you can't use the value until you've
+   proved what it is. The error shows up in `tsc` (`npm run check`), not when the program runs.
+
+2. **A discriminated union is a result that's either good or bad.** The shared literal property (here `ok: true`
+   or `ok: false`) is the *discriminant*. Checking it narrows the type, so the properties of that one shape are
+   available and the other shape's properties are not.
+
+   Toy example (for teaching purposes only, not part of the app):
+
+   ```ts
+   type Lookup =
+       | { found: true; book: Book }
+       | { found: false; reason: string };
+
+   function describe(result: Lookup): string
+   {
+       if (result.found)
+       {
+           return result.book.title;   // OK: tsc knows this is the success shape
+           // result.reason            // error: 'reason' does not exist on the success shape
+       }
+       return result.reason;           // OK: tsc knows this is the failure shape
+   }
+   ```
+
+
+### Task 2: `parsePlayer`
+
+1. **A type guard's signature must match its body.** `tsc` trusts `value is T` completely. A guard that accepts
+   `null` but claims `value is number` is a lie `tsc` can't catch. Say in the signature exactly what the body
+   accepts (here `value is number | null`).
+
+2. **A guard only narrows when it's called directly in the `if`, on a variable.** Saving the result
+   (`const ok = isSchool(x)`) keeps only a `true` or `false`, and `tsc` forgets what it proved. Read the field
+   into a `const`, check that const in the `if`, then use the const.
+
+3. **An `as` before a guard defeats the guard.** `const school = row.school as School; if (!isSchool(school))`
+   tells `tsc` the answer before the check runs, so the guard teaches it nothing.
+
+4. **The bracket form reads a property by a variable name.** `row[fieldName]` works where `row.fieldName` would
+   look for a property literally called `fieldName`. For `tsc` to allow it, `row` has to be typed
+   `Record<string, unknown>`, which the `isDictionary` guard proves.
+
+5. **A generic result type, `ParseResult<T>`.** The success shape holds a `T`. The failure shape has no `T`, so a
+   failed `ParseResult<string>` is also a valid failed `ParseResult<Player>`, and helper results can be passed up
+   the call chain. (Generics get a full lesson in Lesson 4.)
+
+6. **You can push a check into a parameter type.** `parseString(row: Record<string, unknown>, ...)` makes every
+   caller prove `row` is an object, so the function needs no check of its own. Keeping an `isDictionary` check
+   inside it is the other valid design. It's a trade-off, not a right answer.
+
+7. **Optional properties: add the key only when the value is present.** Setting `allConference: undefined` is
+   different from leaving the key out, and the test checks for the missing key.

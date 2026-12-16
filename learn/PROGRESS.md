@@ -1,7 +1,7 @@
 # Progress
 
-**Current lesson:** 2 (not started)
-**Current step:** Lesson 1 finished. Commit, then run /lesson to start Lesson 2
+**Current lesson:** 2, Don't trust the data
+**Current step:** Task 2 (`parsePlayer`) done, 15 of 18 tests pass, LESSONS LEARNED for Tasks 1 and 2 written. Next: Task 3 (`parsePlayers`), gated on Question 30 (what a type guard's signature should say)
 
 ## Finished lessons
 
