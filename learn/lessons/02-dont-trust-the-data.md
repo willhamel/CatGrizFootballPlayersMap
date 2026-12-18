@@ -9,7 +9,7 @@ bad rows loudly instead of drawing a dot in the ocean.
 
 **File:** `src/data/parse.ts` (you create it).
 **Tests:** when you start this lesson, `/lesson` copies `learn/lessons/02-dont-trust-the-data/parse.test.ts` to
-`src/data/parse.test.ts`.
+`src/data/parse.test.ts`. Task 4 brings updated tests from `learn/lessons/02-dont-trust-the-data/task-4/`.
 
 ## Concepts
 
@@ -93,14 +93,32 @@ exists; in the `else` branch, it knows `result.reason` exists.
    - If `raw` isn't an array, return no players and one error.
    - Otherwise parse every row. Each error starts with `row <index>:` using the zero-based array index, for
      example `"row 3: year must be a whole number"`.
-4. Run `npm test -- parse` until it's green, with `npm run check` clean.
+   - Run `npm test -- parse` until it's green, with `npm run check` clean.
+4. **Add `highSchool` and a nullable `state`** (added 2026-12-17; see the note in Lesson 1's data section). The
+   real data has both: the map's tap panel groups players by high school, and two hometowns (Dakar and Melbourne)
+   have no state.
+   - **a.** Claude copies the two test files in `learn/lessons/02-dont-trust-the-data/task-4/` over
+     `src/data/parse.test.ts` and `src/data/player-utils.test.ts`, keeping any tests you added at the bottom.
+     They're the same tests plus the new fields, so `npm run check` and `npm test` go red. Read the new ones first.
+   - **b.** `src/data/types.ts`: add `highSchool: string | null` and change `state` to `string | null`.
+   - **c.** `src/data/player-utils.ts`: `playerLabel` leaves the state out when it's `null`
+     (`"Alex Sample (WR) from Dakar"`).
+   - **d.** `src/data/parse.ts`: both fields must be present, and each is a string or `null`. A missing one, or a
+     number, is an error that names the field.
+   - **e.** Run `npm run check` and `npm test` until both are green.
 
 Don't use `any` or `as` anywhere in `parse.ts`. That rule is the whole point of the lesson.
+
+<!-- For Claude: the AI-built map (C:\Users\willh\repos\CatGrizMapV1, src/data/parse.ts) solves Task 4 with a
+parseNullableString(row, fieldName) helper next to Will's parseString. Use it only as the reference for hints; don't
+show it unless Will asks for the full solution (see "Escape hatch" in CLAUDE.md). Once Task 4 is green, suggest he
+compare his version with it. -->
+
 
 ## Done when
 
 - [ ] `npm run check` shows no errors.
-- [ ] `npm test -- parse` passes.
+- [ ] `npm test` passes, with the Task 4 tests in place.
 - [ ] `parse.ts` contains no `any` and no `as`.
 - [ ] You can answer the explain-back questions.
 
@@ -111,6 +129,8 @@ Don't use `any` or `as` anywhere in `parse.ts`. That rule is the whole point of 
 3. Why build a new object instead of returning the input once it passes the checks?
 4. Why does `ParseResult` have an `ok` property? What would be harder without it?
 5. How does this lesson connect to "check that the published numbers are correct" in the job posting?
+6. Why is a missing state `state: null` and not a missing property, the way `allConference` works? What would
+   a row with no `state` key at all most likely mean?
 
 ## Stretch
 

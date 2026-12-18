@@ -21,6 +21,7 @@ One record is one player on one season's roster:
   "year": 2024,
   "position": "LB",
   "hometown": "Billings",
+  "highSchool": "Skyview",
   "state": "MT",
   "lat": 45.78,
   "lon": -108.5,
@@ -32,10 +33,18 @@ One record is one player on one season's roster:
 The rules:
 
 - `school` is only ever `"UM"` (Montana) or `"MSU"` (Montana State).
+- `highSchool` is a string, or `null` when no high school is known. (Every row has one today, but a future
+  roster might not.)
+- `state` is a two-letter code (`"MT"`, or a Canadian province such as `"BC"`), or `null` when the hometown has
+  none (Dakar, Senegal and Melbourne, Australia).
 - `lat` and `lon` are numbers, or `null` when the hometown is outside the US or hasn't been located yet.
 - `allConference` is `"1st team"`, `"2nd team"` or `"honorable mention"`. Most players have no honor, and for
   them the field is **missing entirely**, not `null`.
 - Everything else is always present.
+
+> **Added 2026-12-17, after you finished this lesson:** `highSchool` and the nullable `state`. The real data has
+> them (the map's tap panel groups players by high school), so you add them to `types.ts` and `playerLabel` in
+> Lesson 2, Task 4. `playerLabel` leaves the state out when it's `null`: `"Sam Example (LB) from Dakar"`.
 
 ## Concepts
 
